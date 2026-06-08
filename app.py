@@ -10,8 +10,13 @@ app=Flask(__name__)
 load_dotenv()
 uri=os.getenv('MONGOCLIENT_URI')
 app.secret_key = os.getenv('SECRET_KEY')
-client = MongoClient(uri)
-db=client.jumbledwords
+client = MongoClient(uri,serverSelectionTimeoutMS=5000)
+try:
+    client.server_info()
+    print("MongoDB Connected")
+except Exception as e:
+    print('MongoDB Connection Issue\n',e)
+db=client['jumbledwords']
 @app.route('/',methods=['GET','POST'])
 def index():
     if request.method=='GET':
